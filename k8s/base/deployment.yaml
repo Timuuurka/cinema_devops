@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cinema-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: cinema-app
+  template:
+    metadata:
+      labels:
+        app: cinema-app
+    spec:
+      containers:
+        - name: cinema-app
+          image: ghcr.io/timuuurka/cinema_devops:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+          env:
+            - name: APP_MODE
+              valueFrom:
+                configMapKeyRef:
+                  name: cinema-config
+                  key: APP_MODE
+            - name: DB_PATH
+              valueFrom:
+                configMapKeyRef:
+                  name: cinema-config
+                  key: DB_PATH
+            - name: FLASK_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: cinema-secret
+                  key: FLASK_SECRET_KEY
+          volumeMounts:
+            - name: cinema-data
+              mountPath: /data
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 10
+      volumes:
+        - name: cinema-data
+          persistentVolumeClaim:
+            claimName: cinema-pvc

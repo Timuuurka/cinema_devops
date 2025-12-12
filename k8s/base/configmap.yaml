@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cinema-config
+data:
+  APP_MODE: "staging"
+  DB_PATH: "/data/cinema.db"

@@ -1,0 +1,11 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cinema-app
+spec:
+  template:
+    spec:
+      containers:
+        - name: cinema-app
+          image: cinema_devops:local
+          imagePullPolicy: IfNotPresent

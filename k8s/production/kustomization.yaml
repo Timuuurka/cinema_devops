@@ -1,0 +1,22 @@
+resources:
+  - namespace.yaml
+  - ../base
+
+namespace: production
+
+patches:
+  - target:
+      kind: ConfigMap
+      name: cinema-config
+    patch: |-
+      - op: replace
+        path: /data/APP_MODE
+        value: "production"
+
+  - target:
+      kind: Ingress
+      name: cinema-ingress
+    patch: |-
+      - op: replace
+        path: /spec/rules/0/host
+        value: "cinema-prod.local"
